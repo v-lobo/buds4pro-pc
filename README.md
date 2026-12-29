@@ -42,7 +42,7 @@ O programa não tem assinatura digital, então o Windows pode avisar que ele é 
 
 ## Antes de usar
 
-- Funciona no Windows 10 (2004 ou mais novo) e no Windows 11, de 64 bits.
+- Requer Windows 11 ou Windows 10 (2004 ou mais novo), de 64 bits. Os testes foram feitos no Windows 11.
 - Foi feito e testado só com os Galaxy Buds4 Pro. Outros modelos podem até conectar, mas sem garantia de funcionar.
 - Os fones aceitam um app de controle por vez. Se o Galaxy Buds da Samsung estiver aberto, clique em **Usar aqui** no painel.
 - A atualização de firmware continua no app da Samsung, que abre pelos Ajustes.
