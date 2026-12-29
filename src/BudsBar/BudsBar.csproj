@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
+    <!-- The manifest sets DPI awareness for both WPF and the tray icon. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Published to run without .NET installed. Not compressed: Windows would have to keep a full unpacked copy
+         in memory (about 85 MB) instead of reading what is needed from the file. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- This app sits idle most of the time. Compiling its code a second time in the background, to make it faster,
+         could cost more processor time than everything else it does. -->
+    <TieredCompilation>false</TieredCompilation>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BudsBar.Core/BudsBar.Core.csproj" />
+    <!-- Windows Forms is only here for the tray icon; its names clash with WPF's. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+</Project>

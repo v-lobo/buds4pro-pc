@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/BudsBar.Core/BudsBar.Core.csproj" />
+  <Project Path="src/BudsBar/BudsBar.csproj" />
+  <Project Path="tests/BudsBar.Tests/BudsBar.Tests.csproj" />
+</Solution>
