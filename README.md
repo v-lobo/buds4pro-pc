@@ -52,3 +52,7 @@ O programa não tem assinatura digital, então o Windows pode avisar que ele é 
 O protocolo foi entendido a partir do [GalaxyBudsClient](https://github.com/timschneeb/GalaxyBudsClient), do app da Samsung para Windows e de testes nos próprios fones. O código foi escrito do zero. [Detalhes técnicos](docs/desenvolvimento.md).
 
 Projeto independente, sem ligação com a Samsung. Galaxy Buds é marca da Samsung Electronics.
+
+## Licença
+
+[MIT](LICENSE). Pode usar, modificar e distribuir, mantendo o aviso de autoria.
