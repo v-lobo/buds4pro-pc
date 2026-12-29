@@ -1,16 +1,11 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:BudsBar.Controls">
+
+    <!-- Colors and shapes that depend on the theme are in Themes. -->
 
     <SolidColorBrush x:Key="PanelBrush" Color="#0E0E0F" />
-    <SolidColorBrush x:Key="PanelEdge" Color="#303032" />
-    <SolidColorBrush x:Key="Tile" Color="#18181A" />
-    <SolidColorBrush x:Key="TileHover" Color="#212123" />
-    <SolidColorBrush x:Key="TileEdge" Color="#262628" />
-    <SolidColorBrush x:Key="PopupEdge" Color="#3A3A3D" />
     <SolidColorBrush x:Key="Text" Color="#F2F0EB" />
-    <SolidColorBrush x:Key="Muted" Color="#96948F" />
-    <SolidColorBrush x:Key="Track" Color="#2B2B2E" />
-    <SolidColorBrush x:Key="Notch" Color="#55555A" />
 
     <FontFamily x:Key="UiFont">Bahnschrift, Segoe UI Variable Text, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -32,7 +27,7 @@
     </Style>
 
     <Style x:Key="Caption" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="FontSize" Value="12" />
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
@@ -46,32 +41,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid Width="42" Height="22" Background="Transparent">
-                        <Border CornerRadius="11" Background="{StaticResource Track}" />
-                        <Border x:Name="On" CornerRadius="11" Background="{DynamicResource Accent}" Opacity="0" />
-                        <Border x:Name="Knob" Width="24" Height="16" CornerRadius="8" Margin="3,0" HorizontalAlignment="Left" Background="{StaticResource Text}">
-                            <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
-                        </Border>
+                        <c:SwitchFace IsOn="{TemplateBinding IsChecked}" IsFluid="{DynamicResource IsFluid}" Track="{DynamicResource Track}" Fill="{DynamicResource Accent}" Knob="{StaticResource Text}" />
                     </Grid>
-                    <ControlTemplate.Triggers>
-                        <Trigger Property="IsChecked" Value="True">
-                            <Trigger.EnterActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="12" Duration="0:0:0.16" />
-                                        <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.EnterActions>
-                            <Trigger.ExitActions>
-                                <BeginStoryboard>
-                                    <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.X)" To="0" Duration="0:0:0.16" />
-                                        <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" />
-                                    </Storyboard>
-                                </BeginStoryboard>
-                            </Trigger.ExitActions>
-                        </Trigger>
-                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -79,6 +50,7 @@
 
     <!-- Round button with an icon: power, minus, plus, settings, back -->
     <Style x:Key="RoundButton" TargetType="Button">
+        <Setter Property="c:Fluid.Press" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -87,7 +59,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" CornerRadius="16" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1">
+                    <Border x:Name="Face" CornerRadius="16" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1">
                         <TextBlock Style="{StaticResource Icon}" Text="{TemplateBinding Content}" FontSize="13" HorizontalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
                     </Border>
                     <ControlTemplate.Triggers>
@@ -101,6 +73,7 @@
     </Style>
 
     <Style x:Key="PillButton" TargetType="Button">
+        <Setter Property="c:Fluid.Press" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -109,11 +82,11 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="Face" CornerRadius="9" Padding="14,6" Background="{StaticResource TileHover}" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1">
+                    <Border x:Name="Face" CornerRadius="{DynamicResource FieldCorner}" Padding="14,6" Background="{DynamicResource TileHover}" BorderBrush="{DynamicResource PanelEdge}" BorderThickness="1">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Track}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Track}" /></Trigger>
                         <Trigger Property="IsPressed" Value="True"><Setter TargetName="Face" Property="Opacity" Value="0.7" /></Trigger>
                         <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger>
                     </ControlTemplate.Triggers>
@@ -122,11 +95,11 @@
         </Setter>
     </Style>
 
-    <!-- One of the four noise modes. Content is the icon, Tag the name. -->
+    <!-- One of the four noise modes. Content is the icon, Tag the name. The LensPanel around them marks the chosen one. -->
     <Style x:Key="ModeButton" TargetType="RadioButton">
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RadioButton">
@@ -139,7 +112,7 @@
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource TileHoverSurface}" /></Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Face" Property="Background" Value="{DynamicResource Accent}" />
+                            <Setter TargetName="Face" Property="Background" Value="Transparent" />
                             <Setter Property="Foreground" Value="{StaticResource PanelBrush}" />
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -148,8 +121,27 @@
         </Setter>
     </Style>
 
+    <!-- One of a few short words, also inside a LensPanel -->
+    <Style x:Key="WordButton" TargetType="RadioButton">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border Background="Transparent" Padding="14,4"><ContentPresenter HorizontalAlignment="Center" /></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Text}" /></Trigger>
+                        <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{StaticResource PanelBrush}" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Tile that switches something on. Content is the icon, Tag the name. -->
     <Style x:Key="TileToggle" TargetType="ToggleButton">
+        <Setter Property="c:Fluid.Press" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
@@ -157,13 +149,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
-                    <Border x:Name="Face" CornerRadius="10" Padding="9,9,6,9" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1">
+                    <Border x:Name="Face" CornerRadius="{DynamicResource TileCorner}" Padding="9,9,6,9" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1">
                         <Grid>
-                            <Ellipse x:Name="Dot" Width="5" Height="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,3,0" Fill="{StaticResource Notch}" />
+                            <Ellipse x:Name="Dot" Width="5" Height="5" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,3,0" Fill="{DynamicResource Notch}" />
                             <StackPanel>
-                                <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{TemplateBinding Content}" FontSize="17" HorizontalAlignment="Left" Foreground="{StaticResource Muted}" />
-                                <TextBlock Text="{TemplateBinding Tag}" FontSize="11" Margin="0,9,0,2" Foreground="{StaticResource Muted}" />
-                                <TextBlock x:Name="Value" Text="Desligado" FontSize="12.5" />
+                                <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="{TemplateBinding Content}" FontSize="17" HorizontalAlignment="Left" Foreground="{DynamicResource Muted}" />
+                                <TextBlock Text="{TemplateBinding Tag}" FontSize="11" Margin="0,9,0,2" Foreground="{DynamicResource Muted}" />
+                                <TextBlock x:Name="Value" c:Fluid.Text="Desligado" FontSize="12.5" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -172,7 +164,7 @@
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Accent}" />
                             <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource Accent}" />
-                            <Setter TargetName="Value" Property="Text" Value="Ligado" />
+                            <Setter TargetName="Value" Property="c:Fluid.Text" Value="Ligado" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -184,9 +176,9 @@
     <Style x:Key="DropDownList" TargetType="Border">
         <Setter Property="Margin" Value="8" />
         <Setter Property="Padding" Value="5" />
-        <Setter Property="CornerRadius" Value="11" />
-        <Setter Property="Background" Value="{StaticResource TileHover}" />
-        <Setter Property="BorderBrush" Value="{StaticResource PopupEdge}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource PopupCorner}" />
+        <Setter Property="Background" Value="{DynamicResource PopupFill}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PopupEdge}" />
         <Setter Property="BorderThickness" Value="1" />
     </Style>
 
@@ -214,7 +206,7 @@
                         </DockPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Track}" /></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Track}" /></Trigger>
                         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -223,6 +215,7 @@
     </Style>
 
     <Style x:Key="TileCombo" TargetType="ComboBox">
+        <Setter Property="c:Fluid.Press" Value="True" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Foreground" Value="{StaticResource Text}" />
         <Setter Property="Margin" Value="3,0" />
@@ -230,19 +223,19 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <Border x:Name="Face" CornerRadius="10" Padding="9,9,6,9" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1">
+                        <Border x:Name="Face" CornerRadius="{DynamicResource TileCorner}" Padding="9,9,6,9" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1">
                             <Grid>
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,2,0" Foreground="{StaticResource Muted}" />
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,2,0" Foreground="{DynamicResource Muted}" />
                                 <StackPanel>
                                     <TextBlock Style="{StaticResource Icon}" Text="&#xE9E9;" FontSize="17" HorizontalAlignment="Left" Foreground="{DynamicResource Accent}" />
-                                    <TextBlock Text="{TemplateBinding Tag}" FontSize="11" Margin="0,9,0,2" Foreground="{StaticResource Muted}" />
-                                    <TextBlock Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}" FontSize="12.5" />
+                                    <TextBlock Text="{TemplateBinding Tag}" FontSize="11" Margin="0,9,0,2" Foreground="{DynamicResource Muted}" />
+                                    <TextBlock c:Fluid.Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}" FontSize="12.5" />
                                 </StackPanel>
                             </Grid>
                         </Border>
                         <ToggleButton Style="{StaticResource DropDownArea}" />
                         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Placement="Top" PopupAnimation="Fade" HorizontalOffset="-8">
-                            <Border Style="{StaticResource DropDownList}" MinWidth="150"><ItemsPresenter /></Border>
+                            <Border Style="{StaticResource DropDownList}" MinWidth="150" c:Fluid.GrowFrom="0.2,1"><ItemsPresenter /></Border>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -262,19 +255,19 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
-                        <Border x:Name="Face" CornerRadius="9" Padding="12,6,10,6" Background="{StaticResource TileHover}" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1">
+                        <Border x:Name="Face" CornerRadius="{DynamicResource FieldCorner}" Padding="12,6,10,6" Background="{DynamicResource TileHover}" BorderBrush="{DynamicResource PanelEdge}" BorderThickness="1">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}" />
-                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" Margin="9,1,0,0" Foreground="{StaticResource Muted}" />
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" Margin="9,1,0,0" Foreground="{DynamicResource Muted}" />
                             </StackPanel>
                         </Border>
                         <ToggleButton Style="{StaticResource DropDownArea}" />
                         <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Placement="Bottom" PopupAnimation="Fade" HorizontalOffset="-8" VerticalOffset="-4">
-                            <Border Style="{StaticResource DropDownList}" MinWidth="{TemplateBinding ActualWidth}"><ItemsPresenter /></Border>
+                            <Border Style="{StaticResource DropDownList}" MinWidth="{TemplateBinding ActualWidth}" c:Fluid.GrowFrom="0.5,0"><ItemsPresenter /></Border>
                         </Popup>
                     </Grid>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Track}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Track}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -290,31 +283,12 @@
         </Setter>
     </Style>
 
-    <Style x:Key="FilledTrackArea" TargetType="RepeatButton" BasedOn="{StaticResource TrackArea}">
-        <Setter Property="Template">
-            <Setter.Value>
-                <ControlTemplate TargetType="RepeatButton">
-                    <Border Background="Transparent">
-                        <!-- Reaches under the thumb so no gap shows at its rounded corners. -->
-                        <Border CornerRadius="8,0,0,8" Margin="1,1,-10,1" Background="{DynamicResource Accent}">
-                            <Border.OpacityMask>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                                    <GradientStop Offset="0" Color="#28000000" />
-                                    <GradientStop Offset="1" Color="#A0000000" />
-                                </LinearGradientBrush>
-                            </Border.OpacityMask>
-                        </Border>
-                    </Border>
-                </ControlTemplate>
-            </Setter.Value>
-        </Setter>
-    </Style>
-
+    <!-- Only takes the mouse. The LevelBar below it draws the thumb. -->
     <Style x:Key="WideThumb" TargetType="Thumb">
-        <Setter Property="Width" Value="20" />
+        <Setter Property="Width" Value="{x:Static c:LevelBar.ThumbWidth}" />
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Thumb"><Border Background="{StaticResource Text}" CornerRadius="7" Margin="1" /></ControlTemplate>
+                <ControlTemplate TargetType="Thumb"><Border Background="Transparent" /></ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
@@ -342,13 +316,17 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Height="30">
-                        <Border CornerRadius="9" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1" />
+                        <Border CornerRadius="{DynamicResource FieldCorner}" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1" />
+                        <c:LevelBar x:Name="Bar" Level="{TemplateBinding Value}" Maximum="{TemplateBinding Maximum}" IsFluid="{DynamicResource IsFluid}" Fill="{DynamicResource Accent}" Thumb="{StaticResource Text}" />
                         <Track x:Name="PART_Track">
-                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource FilledTrackArea}" Command="Slider.DecreaseLarge" /></Track.DecreaseRepeatButton>
+                            <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.DecreaseLarge" /></Track.DecreaseRepeatButton>
                             <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.IncreaseLarge" /></Track.IncreaseRepeatButton>
                             <Track.Thumb><Thumb Style="{StaticResource WideThumb}" /></Track.Thumb>
                         </Track>
                     </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bar" Property="Opacity" Value="0.25" /></Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -359,7 +337,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Height="20" Background="Transparent">
-                        <Border Height="4" CornerRadius="2" Background="{StaticResource Track}" />
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource Track}" />
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton>
                                 <RepeatButton Command="Slider.DecreaseLarge" Focusable="False" IsTabStop="False">
@@ -384,8 +362,8 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Slider">
                     <Grid Height="20" Background="Transparent">
-                        <Border Height="4" CornerRadius="2" Background="{StaticResource Track}" />
-                        <Border Width="2" Height="10" Background="{StaticResource Notch}" HorizontalAlignment="Center" />
+                        <Border Height="4" CornerRadius="2" Background="{DynamicResource Track}" />
+                        <Border Width="2" Height="10" Background="{DynamicResource Notch}" HorizontalAlignment="Center" />
                         <Track x:Name="PART_Track">
                             <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.DecreaseLarge" /></Track.DecreaseRepeatButton>
                             <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.IncreaseLarge" /></Track.IncreaseRepeatButton>
@@ -401,8 +379,8 @@
                     <Setter.Value>
                         <ControlTemplate TargetType="Slider">
                             <Grid Width="26" Background="Transparent">
-                                <Border Width="4" CornerRadius="2" Background="{StaticResource Track}" />
-                                <Border Width="10" Height="2" Background="{StaticResource Notch}" VerticalAlignment="Center" />
+                                <Border Width="4" CornerRadius="2" Background="{DynamicResource Track}" />
+                                <Border Width="10" Height="2" Background="{DynamicResource Notch}" VerticalAlignment="Center" />
                                 <Track x:Name="PART_Track">
                                     <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.DecreaseLarge" /></Track.DecreaseRepeatButton>
                                     <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource TrackArea}" Command="Slider.IncreaseLarge" /></Track.IncreaseRepeatButton>
@@ -420,16 +398,16 @@
     <Style x:Key="Chip" TargetType="CheckBox">
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="Margin" Value="2,0" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="CheckBox">
-                    <Border x:Name="Face" CornerRadius="8" Padding="4,6" Background="{StaticResource TileHover}">
+                    <Border x:Name="Face" CornerRadius="8" Padding="4,6" Background="{DynamicResource TileHover}">
                         <ContentPresenter HorizontalAlignment="Center" TextElement.FontSize="12" />
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Track}" /></Trigger>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Track}" /></Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Face" Property="Background" Value="{DynamicResource Accent}" />
                             <Setter Property="Foreground" Value="{StaticResource PanelBrush}" />
@@ -443,14 +421,14 @@
     <!-- Settings: a titled group, and rows with name (Header), explanation (Tag) and control (Content) -->
     <Style x:Key="GroupTitle" TargetType="TextBlock">
         <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="{StaticResource Muted}" />
+        <Setter Property="Foreground" Value="{DynamicResource Muted}" />
         <Setter Property="Margin" Value="6,18,0,7" />
     </Style>
 
     <Style x:Key="Group" TargetType="Border">
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="CornerRadius" Value="{DynamicResource GroupCorner}" />
         <Setter Property="Background" Value="{DynamicResource TileSurface}" />
-        <Setter Property="BorderBrush" Value="{StaticResource TileEdge}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource TileEdge}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="13,3" />
     </Style>
@@ -489,7 +467,7 @@
                         <Track.Thumb>
                             <Thumb>
                                 <Thumb.Template>
-                                    <ControlTemplate TargetType="Thumb"><Border CornerRadius="1.5" Margin="1.5,0" Background="{StaticResource Notch}" /></ControlTemplate>
+                                    <ControlTemplate TargetType="Thumb"><Border CornerRadius="1.5" Margin="1.5,0" Background="{DynamicResource Notch}" /></ControlTemplate>
                                 </Thumb.Template>
                             </Thumb>
                         </Track.Thumb>
@@ -505,7 +483,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border CornerRadius="7" Padding="9,5" Background="{StaticResource TileHover}" BorderBrush="{StaticResource PopupEdge}" BorderThickness="1"><ContentPresenter /></Border>
+                    <Border CornerRadius="7" Padding="9,5" Background="{DynamicResource PopupFill}" BorderBrush="{DynamicResource PopupEdge}" BorderThickness="1"><ContentPresenter /></Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -538,9 +516,9 @@
                         </StackPanel>
                     </Border>
                     <ControlTemplate.Triggers>
-                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Face" Property="Background" Value="{StaticResource Track}" /></Trigger>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource Track}" /></Trigger>
                         <Trigger Property="IsChecked" Value="True"><Setter TargetName="Check" Property="Visibility" Value="Visible" /></Trigger>
-                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{StaticResource Notch}" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Notch}" /></Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
@@ -550,7 +528,7 @@
     <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator">
         <Setter Property="Template">
             <Setter.Value>
-                <ControlTemplate TargetType="Separator"><Border Height="1" Margin="8,5" Background="{StaticResource PopupEdge}" /></ControlTemplate>
+                <ControlTemplate TargetType="Separator"><Border Height="1" Margin="8,5" Background="{DynamicResource PopupEdge}" /></ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>

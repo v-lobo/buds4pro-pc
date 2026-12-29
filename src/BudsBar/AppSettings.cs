@@ -4,6 +4,9 @@ using Microsoft.Win32;
 
 namespace BudsBar;
 
+/// <summary>Look of the panel. The numbers are what the settings file holds.</summary>
+public enum PanelTheme { Solid = 0, Glass = 1 }
+
 /// <summary>What this app remembers by itself. Everything else lives in the earbuds.</summary>
 public sealed class AppSettings
 {
@@ -24,8 +27,13 @@ public sealed class AppSettings
     /// <summary>Show only the battery and the noise modes in the panel.</summary>
     public bool IsCollapsed { get; set; }
 
-    /// <summary>How see-through the panel is, in percent.</summary>
+    public PanelTheme Theme { get; set; }
+
+    /// <summary>How see-through the solid panel is, in percent.</summary>
     public int Transparency { get; set; }
+
+    /// <summary>How much of the desktop the glass lets through, in percent.</summary>
+    public int GlassTransparency { get; set; } = 50;
 
     /// <summary>Close Samsung's app without asking when it holds the earbuds' control channel.</summary>
     public bool AlwaysTakeOver { get; set; }

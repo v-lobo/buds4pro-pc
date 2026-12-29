@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 
 namespace BudsBar;
@@ -25,7 +26,13 @@ public partial class App : Application
         // The panel is small and rarely open. Drawing it with the GPU costs as much processor time,
         // because the window is see-through, and keeps the graphics driver in memory all day.
         RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly;
+        // WPF would otherwise draw as often as the screen refreshes, which costs more on a fast one and looks the same.
+        Timeline.DesiredFrameRateProperty.OverrideMetadata(typeof(Timeline), new FrameworkPropertyMetadata(60));
     }
+
+    /// <summary>Changes the look of everything that is open, including menus.</summary>
+    public static void SetTheme(PanelTheme theme) => Current.Resources.MergedDictionaries[0] =
+        new ResourceDictionary { Source = new Uri($"Themes/{theme}.xaml", UriKind.Relative) };
 
     protected override void OnStartup(StartupEventArgs e)
     {

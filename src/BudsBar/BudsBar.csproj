@@ -18,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../BudsBar.Core/BudsBar.Core.csproj" />
+    <InternalsVisibleTo Include="BudsBar.Tests" />
     <!-- Windows Forms is only here for the tray icon; its names clash with WPF's. -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />

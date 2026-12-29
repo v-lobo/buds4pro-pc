@@ -1,0 +1,34 @@
+<!-- What the two themes do not share. Every key here also exists in Solid.xaml. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Controls move on springs and can be pulled around. -->
+    <sys:Boolean x:Key="IsFluid">True</sys:Boolean>
+
+    <!-- Edges are lit from above: bright at the top, almost gone at the side, back again below. -->
+    <LinearGradientBrush x:Key="PanelEdge" StartPoint="0,0" EndPoint="0.25,1">
+        <GradientStop Offset="0" Color="#42FFFFFF" />
+        <GradientStop Offset="0.5" Color="#0EFFFFFF" />
+        <GradientStop Offset="1" Color="#1EFFFFFF" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="TileEdge" StartPoint="0,0" EndPoint="0.25,1">
+        <GradientStop Offset="0" Color="#42FFFFFF" />
+        <GradientStop Offset="0.5" Color="#0EFFFFFF" />
+        <GradientStop Offset="1" Color="#1EFFFFFF" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Tile" Color="#12FFFFFF" />
+    <SolidColorBrush x:Key="TileHover" Color="#1FFFFFFF" />
+    <!-- Lists open in a window of their own, with no glass behind them. -->
+    <SolidColorBrush x:Key="PopupFill" Color="#303238" />
+    <SolidColorBrush x:Key="PopupEdge" Color="#50535B" />
+    <SolidColorBrush x:Key="Muted" Color="#C6C4BF" />
+    <SolidColorBrush x:Key="Track" Color="#28FFFFFF" />
+    <SolidColorBrush x:Key="Notch" Color="#66FFFFFF" />
+
+    <CornerRadius x:Key="BarCorner">15</CornerRadius>
+    <CornerRadius x:Key="GroupCorner">16</CornerRadius>
+    <CornerRadius x:Key="PopupCorner">14</CornerRadius>
+    <CornerRadius x:Key="TileCorner">13</CornerRadius>
+    <CornerRadius x:Key="FieldCorner">11</CornerRadius>
+</ResourceDictionary>

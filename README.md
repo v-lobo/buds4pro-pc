@@ -28,7 +28,7 @@
 - **Automático:** volume adaptável, pausa ao tirar um fone, detecção de voz e de sirenes.
 - **Conexão:** conecta e desconecta os fones deste PC.
 
-O painel pode ser recolhido para mostrar só a bateria e os modos, e a transparência é ajustável. Fechado, o app usa 21 MB de memória e quase nada do processador.
+O painel pode ser recolhido para mostrar só a bateria e os modos, e tem dois temas, **Sólido** e **Glass** (vidro), cada um com a sua transparência ajustável. Fechado, o app usa 21 MB de memória e quase nada do processador.
 
 ## Instalar
 

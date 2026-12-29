@@ -92,12 +92,18 @@
 
     <!-- The window keeps its size; the panel shrinks inside it, towards the taskbar. -->
     <Grid x:Name="Root" Margin="20,16,20,0" Height="588" VerticalAlignment="Bottom">
-        <Grid.RenderTransform><TranslateTransform x:Name="RootOffset" /></Grid.RenderTransform>
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="RootSize" />
+                <TranslateTransform x:Name="RootOffset" />
+            </TransformGroup>
+        </Grid.RenderTransform>
 
         <c:PanelShadow Radius="20" Margin="0,0,0,22" />
-        <Border CornerRadius="20" Margin="0,0,0,22" Background="{DynamicResource PanelBrushSurface}" BorderBrush="{StaticResource PanelEdge}" BorderThickness="1" />
+        <c:GlassPane x:Name="Glass" Radius="20" Margin="0,0,0,22" />
+        <Border x:Name="SolidBack" CornerRadius="20" Margin="0,0,0,22" Background="{DynamicResource PanelBrushSurface}" BorderBrush="{DynamicResource PanelEdge}" BorderThickness="1" />
         <Path x:Name="Arrow" Data="M0,0 L9,8 C10.2,9 11.8,9 13,8 L22,0" Width="22" Height="10" Margin="0,0,0,13.5"
-              HorizontalAlignment="Left" VerticalAlignment="Bottom" Fill="{DynamicResource PanelBrushSurface}" Stroke="{StaticResource PanelEdge}" StrokeThickness="1" />
+              HorizontalAlignment="Left" VerticalAlignment="Bottom" Fill="{DynamicResource ArrowFill}" Stroke="{DynamicResource PanelEdge}" StrokeThickness="1" />
 
         <Grid Margin="1,1,1,23" ClipToBounds="True">
 
@@ -118,7 +124,7 @@
                             Foreground="{DynamicResource Accent}" />
                     <StackPanel>
                         <TextBlock Text="{Binding DeviceName}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Margin="0,4,0,0" FontSize="12.5" Foreground="{StaticResource Muted}">
+                        <TextBlock Margin="0,4,0,0" FontSize="12.5" Foreground="{DynamicResource Muted}">
                             <Run Text="E" /> <Run Text="{Binding BatteryLeft, Mode=OneWay}" Foreground="{StaticResource Text}" />
                             <Run Text="  D" /> <Run Text="{Binding BatteryRight, Mode=OneWay}" Foreground="{StaticResource Text}" />
                             <Run Text="  Estojo" /> <Run Text="{Binding BatteryCase, Mode=OneWay}" Foreground="{StaticResource Text}" />
@@ -138,22 +144,22 @@
                     </Viewbox>
                 </Grid>
 
-                <Border Grid.Row="2" Margin="17,0" CornerRadius="13" Padding="4" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1" IsEnabled="{Binding IsReady}">
+                <Border Grid.Row="2" Margin="17,0" CornerRadius="{DynamicResource BarCorner}" Padding="4" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1" IsEnabled="{Binding IsReady}">
                     <Border.Style><Style TargetType="Border"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger></Style.Triggers></Style></Border.Style>
-                    <UniformGrid Rows="1">
+                    <c:LensPanel Fill="{DynamicResource Accent}" IsFluid="{DynamicResource IsFluid}">
                         <RadioButton Style="{StaticResource ModeButton}" Tag="Desativado" IsChecked="{Binding IsOff}" AutomationProperties.Name="Desativado"><c:ModeIcon Width="25" Height="25" Mode="Off" /></RadioButton>
                         <RadioButton Style="{StaticResource ModeButton}" Tag="Ambiente" IsChecked="{Binding IsAmbient}" AutomationProperties.Name="Som ambiente"><c:ModeIcon Width="25" Height="25" Mode="Ambient" /></RadioButton>
                         <RadioButton Style="{StaticResource ModeButton}" Tag="Adaptável" IsChecked="{Binding IsAdaptive}" AutomationProperties.Name="Adaptável"><c:ModeIcon Width="25" Height="25" Mode="Adaptive" /></RadioButton>
                         <RadioButton Style="{StaticResource ModeButton}" Tag="Cancelar" IsChecked="{Binding IsAnc}" AutomationProperties.Name="Cancelar ruído"><c:ModeIcon Width="25" Height="25" Mode="Anc" /></RadioButton>
-                    </UniformGrid>
+                    </c:LensPanel>
                 </Border>
 
                 <!-- Gets whatever height is left, down to nothing. -->
                 <StackPanel Grid.Row="3" ClipToBounds="True">
                     <StackPanel x:Name="Details" Margin="17,0">
                         <Grid Margin="2,14,0,0">
-                            <TextBlock Text="{Binding ModeName}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <Border HorizontalAlignment="Right" CornerRadius="10" Padding="11,7,9,7" Background="{DynamicResource TileSurface}" BorderBrush="{StaticResource TileEdge}" BorderThickness="1"
+                            <TextBlock c:Fluid.Text="{Binding ModeName}" HorizontalAlignment="Left" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Border HorizontalAlignment="Right" CornerRadius="{DynamicResource TileCorner}" Padding="11,7,9,7" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1"
                                     IsEnabled="{Binding IsReady}" ToolTip="Ao detectar sua voz, muda para som ambiente e abaixa a mídia">
                                 <Border.Style><Style TargetType="Border"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4" /></Trigger></Style.Triggers></Style></Border.Style>
                                 <StackPanel Orientation="Horizontal">
@@ -171,13 +177,11 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <Button Style="{StaticResource RoundButton}" Content="&#xE738;" Click="OnLevelDown" AutomationProperties.Name="Diminuir" />
-                                <Slider x:Name="LevelSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource LevelSlider}" Maximum="4" Value="{Binding Level}" AutomationProperties.Name="{Binding LevelName}">
-                                    <Slider.Resources><Style TargetType="Track"><Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.25" /></Trigger></Style.Triggers></Style></Slider.Resources>
-                                </Slider>
+                                <Slider x:Name="LevelSlider" Grid.Column="1" Margin="8,0" Style="{StaticResource LevelSlider}" Maximum="4" Value="{Binding Level}" AutomationProperties.Name="{Binding LevelName}" />
                                 <Button Grid.Column="2" Style="{StaticResource RoundButton}" Content="&#xE710;" Click="OnLevelUp" AutomationProperties.Name="Aumentar" />
                             </Grid>
                             <DockPanel Margin="42,5,42,0">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding LevelText}" Style="{StaticResource Caption}" FontSize="11.5" />
+                                <TextBlock DockPanel.Dock="Right" c:Fluid.Text="{Binding LevelText}" Style="{StaticResource Caption}" FontSize="11.5" />
                                 <TextBlock Text="{Binding LevelName}" Style="{StaticResource Caption}" FontSize="11.5" />
                             </DockPanel>
                         </StackPanel>
@@ -197,7 +201,7 @@
                         <Ellipse Width="7" Height="7" Margin="1,1,8,0">
                             <Ellipse.Style>
                                 <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{StaticResource Notch}" />
+                                    <Setter Property="Fill" Value="{DynamicResource Notch}" />
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsReady}" Value="True"><Setter Property="Fill" Value="#6FCF97" /></DataTrigger>
                                         <DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Fill" Value="#E0A458" /></DataTrigger>
@@ -206,7 +210,7 @@
                                 </Style>
                             </Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding StatusText}" FontSize="12.5" Foreground="{StaticResource Muted}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+                        <TextBlock Text="{Binding StatusText}" FontSize="12.5" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                         <Button Style="{StaticResource PillButton}" Content="Usar aqui" Click="OnTakeOver" Margin="0,0,8,0" Visibility="{Binding IsBusy, Converter={StaticResource Visible}}"
@@ -351,6 +355,14 @@
                                 </HeaderedContentControl>
                                 <HeaderedContentControl Style="{StaticResource Row}" Header="Bateria no ícone da barra">
                                     <ToggleButton Style="{StaticResource Switch}" IsChecked="{Binding ShowBatteryInTray}" AutomationProperties.Name="Bateria no ícone da barra" />
+                                </HeaderedContentControl>
+                                <HeaderedContentControl Style="{StaticResource Row}" Header="Tema">
+                                    <Border CornerRadius="{DynamicResource FieldCorner}" Padding="3" Background="{DynamicResource TileSurface}" BorderBrush="{DynamicResource TileEdge}" BorderThickness="1">
+                                        <c:LensPanel Radius="7" Fill="{DynamicResource Accent}" IsFluid="{DynamicResource IsFluid}">
+                                            <RadioButton Style="{StaticResource WordButton}" Content="Sólido" IsChecked="{Binding IsSolid}" AutomationProperties.Name="Tema Sólido" />
+                                            <RadioButton Style="{StaticResource WordButton}" Content="Glass" IsChecked="{Binding IsGlass}" AutomationProperties.Name="Tema Glass" />
+                                        </c:LensPanel>
+                                    </Border>
                                 </HeaderedContentControl>
                                 <HeaderedContentControl Style="{StaticResource Row}" Header="Transparência" Tag="{Binding TransparencyText}">
                                     <Slider Style="{StaticResource PlainSlider}" Width="150" Maximum="{x:Static local:PanelViewModel.MaxTransparency}" TickFrequency="5" SmallChange="5" LargeChange="10"

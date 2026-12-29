@@ -327,22 +327,28 @@ public sealed class PanelViewModel : INotifyPropertyChanged
 
     public string CollapseHint => IsCollapsed ? "Mostrar controles" : "Recolher";
 
-    /// <summary>How see-through the panel is, in percent.</summary>
+    public bool IsSolid { get => !IsGlass; set => SelectTheme(value, PanelTheme.Solid); }
+    public bool IsGlass { get => _settings.Theme == PanelTheme.Glass; set => SelectTheme(value, PanelTheme.Glass); }
+
+    /// <summary>How see-through the panel is, in percent. Each theme keeps its own value.</summary>
     public int Transparency
     {
-        get => Math.Clamp(_settings.Transparency, 0, (int)MaxTransparency);
+        get => Math.Clamp(IsGlass ? _settings.GlassTransparency : _settings.Transparency, 0, (int)MaxTransparency);
         set
         {
             if (value == Transparency)
                 return;
-            _settings.Transparency = value;
+            if (IsGlass)
+                _settings.GlassTransparency = value;
+            else
+                _settings.Transparency = value;
             _settings.Save();
             Notify();
             Notify(nameof(TransparencyText));
         }
     }
 
-    public string TransparencyText => Transparency == 0 ? "Fundo sólido" : $"{Transparency}%";
+    public string TransparencyText => Transparency == 0 && IsSolid ? "Fundo sólido" : $"{Transparency}%";
 
     public bool AlwaysTakeOver
     {
@@ -437,6 +443,15 @@ public sealed class PanelViewModel : INotifyPropertyChanged
     {
         if (selected && mode != Mode)
             SetMode(mode);
+    }
+
+    private void SelectTheme(bool selected, PanelTheme theme)
+    {
+        if (!selected || theme == _settings.Theme)
+            return;
+        _settings.Theme = theme;
+        _settings.Save();
+        NotifyAll();
     }
 
     private void SendGestures(Func<Gestures, Gestures> change)

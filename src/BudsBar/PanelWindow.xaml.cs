@@ -6,6 +6,7 @@ using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using BudsBar.Controls;
 
 namespace BudsBar;
 
@@ -17,35 +18,45 @@ public partial class PanelWindow : Window
     private const double ArrowInset = 26;
     private const int SlideTime = 240;
 
-    /// <summary>How much of the chosen transparency each surface takes. Tiles carry small text, so they stay more solid.</summary>
+    // The glass theme moves on springs, which need longer to settle.
+    private const int SpringTime = 420;
+    private const int CloseTime = 120;
+
+    /// <summary>How far the main page steps aside when the settings slide over the glass.</summary>
+    private const double Parallax = 130;
+
+    /// <summary>How much of the chosen transparency each surface of the solid theme takes. Tiles carry small text, so they stay more solid.</summary>
     private static readonly (string Name, double Share)[] Surfaces = [("PanelBrush", 1), ("Tile", 0.6), ("TileHover", 0.6)];
 
     private static readonly IEasingFunction Ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-
-    /// <summary>
-    /// Color of the current noise mode. It animates here and is published as a new brush each time,
-    /// because WPF freezes brushes that style triggers use.
-    /// </summary>
-    private static readonly DependencyProperty AccentColorProperty = DependencyProperty.Register(
-        "AccentColor", typeof(Color), typeof(PanelWindow), new((d, e) => ((PanelWindow)d).PublishAccent((Color)e.NewValue)));
+    private static readonly IEasingFunction Settle = new SpringEase { Damping = 0.86 };
+    private static readonly IEasingFunction Bounce = new SpringEase { Damping = 0.74 };
 
     private readonly PanelViewModel _model;
-    private Color _accent;
-    private int _transparency;
+
+    /// <summary>The way from the color of the last noise mode to that of the current one, from 0 to 1.</summary>
+    private readonly Spring _tint;
+
+    private Color _lastAccent, _shownAccent, _accent;
+    private bool _skipTint;
+    private bool _isGlass;
+    private int _transparency = -1;
     private readonly double _fullHeight;
     private readonly DispatcherTimer _cleanUp = new() { Interval = TimeSpan.FromSeconds(3) };
     private DateTime _hiddenAt;
     private bool _isInSettings;
+    private bool _isClosing;
 
     public PanelWindow(PanelViewModel model)
     {
         _model = model;
-        _accent = model.Accent;
-        SetValue(AccentColorProperty, _accent);
+        _lastAccent = _accent = model.Accent;
+        _tint = new Spring(1, PublishAccent) { Response = 0.3, Damping = 1 };
+        PublishAccent();
         InitializeComponent();
         _fullHeight = Root.Height;
         DataContext = model;
-        PublishSurfaces();
+        UpdateLook();
         model.PropertyChanged += OnModelChanged;
         Deactivated += (_, _) => HidePanel();
         _cleanUp.Tick += (_, _) => CleanUp();
@@ -66,25 +77,67 @@ public partial class PanelWindow : Window
     public void ShowAt(System.Drawing.Point anchor)
     {
         _cleanUp.Stop();
+        _isClosing = false;
+        IsHitTestVisible = true;
         _model.PanelOpening();
         ShowSettings(false, animate: false);
         Opacity = 0;
         Show();
         FitHeight(animate: false);
         Place(anchor);
+        // The sound waves are drawn anew many times a second. The earbuds in front of them never change.
+        Earbuds.CacheMode = new BitmapCache(VisualTreeHelper.GetDpi(this).DpiScaleX);
+        if (_isGlass)
+            TakePicture();
         Activate();
         SetForegroundWindow(new WindowInteropHelper(this).Handle);
-        BeginAnimation(OpacityProperty, Animation(0, 1, 140));
-        RootOffset.BeginAnimation(TranslateTransform.YProperty, Animation(14, 0, 200));
+        BeginAnimation(OpacityProperty, Animation(0, 1, 140, Ease));
+        if (_isGlass)
+            Resize(0.8, 1, SpringTime, Bounce);
+        else
+            RootOffset.BeginAnimation(TranslateTransform.YProperty, Animation(14, 0, 200, Ease));
     }
 
     private void HidePanel()
     {
-        if (!IsVisible)
+        if (!IsVisible || _isClosing)
             return;
         _hiddenAt = DateTime.UtcNow;
+        _isClosing = true;
+        if (!_isGlass)
+        {
+            Vanish();
+            return;
+        }
+        IsHitTestVisible = false;
+        Resize(null, 0.9, CloseTime, Ease);
+        var fade = Animation(null, 0, CloseTime, Ease);
+        fade.Completed += (_, _) =>
+        {
+            // It may have been opened again in the meantime.
+            if (_isClosing)
+                Vanish();
+        };
+        BeginAnimation(OpacityProperty, fade);
+    }
+
+    private void Vanish()
+    {
         Hide();
+        _isClosing = false;
         _cleanUp.Start();
+    }
+
+    /// <summary>Lets the panel grow out of the tray icon, or shrink back into it.</summary>
+    private void Resize(double? from, double to, int milliseconds, IEasingFunction ease)
+    {
+        Root.RenderTransformOrigin = new(ArrowTip / Root.ActualWidth, 1);
+        // This way only one bitmap is scaled for each frame, instead of every text and shape in the panel.
+        Root.CacheMode = new BitmapCache(VisualTreeHelper.GetDpi(this).DpiScaleX);
+        var size = Animation(from, to, milliseconds, ease);
+        size.Completed += (_, _) => Root.CacheMode = null;
+        RootSize.BeginAnimation(ScaleTransform.ScaleXProperty, size);
+        RootSize.BeginAnimation(ScaleTransform.ScaleYProperty, size);
     }
 
     /// <summary>
@@ -94,6 +147,8 @@ public partial class PanelWindow : Window
     private void CleanUp()
     {
         _cleanUp.Stop();
+        Glass.Release();
+        Earbuds.CacheMode = null;
         GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
     }
 
@@ -119,17 +174,38 @@ public partial class PanelWindow : Window
     {
         if (_accent != _model.Accent)
         {
-            _accent = _model.Accent;
-            BeginAnimation(AccentColorProperty, new ColorAnimation(_accent, TimeSpan.FromMilliseconds(IsVisible ? 350 : 0)));
+            (_lastAccent, _accent) = (_shownAccent, _model.Accent);
+            _tint.Jump(IsVisible ? 0 : 1);
+            _tint.Go(1);
         }
-        if (_transparency != _model.Transparency)
-            PublishSurfaces();
+        UpdateLook();
         UpdateReady();
+    }
+
+    /// <summary>Brings the theme and the transparency up to date, if they changed.</summary>
+    private void UpdateLook()
+    {
+        if (_isGlass != _model.IsGlass)
+        {
+            _isGlass = _model.IsGlass;
+            App.SetTheme(_isGlass ? PanelTheme.Glass : PanelTheme.Solid);
+            SolidBack.Visibility = _isGlass ? Visibility.Collapsed : Visibility.Visible;
+            if (_isGlass && IsVisible)
+                TakePicture();
+            else
+                Glass.Release();
+        }
+        else if (_transparency == _model.Transparency)
+        {
+            return;
+        }
+        PublishSurfaces();
     }
 
     /// <summary>
     /// Makes only the surfaces see-through; text and icons stay solid.
     /// Each "…Surface" brush is the plain brush of that name with its share of the chosen transparency.
+    /// The glass takes the transparency itself, and its tiles are already see-through.
     /// </summary>
     private void PublishSurfaces()
     {
@@ -137,14 +213,46 @@ public partial class PanelWindow : Window
         foreach (var (name, share) in Surfaces)
         {
             var brush = ((SolidColorBrush)FindResource(name)).Clone();
-            brush.Opacity = 1 - share * _transparency / 100;
+            brush.Opacity = _isGlass ? 1 : 1 - share * _transparency / 100;
             brush.Freeze();
             Resources[name + "Surface"] = brush;
         }
+        if (_isGlass)
+            Glass.Clarity = _transparency / PanelViewModel.MaxTransparency;
+        PublishArrow();
     }
 
-    private void PublishAccent(Color color)
+    private void PublishArrow() => Resources["ArrowFill"] = _isGlass ? Glass.BottomBrush(ArrowTip) : Resources["PanelBrushSurface"];
+
+    /// <summary>Takes a picture of what is behind the panel, at its full height even while it is collapsed.</summary>
+    private void TakePicture()
     {
+        var handle = new WindowInteropHelper(this).Handle;
+        GetWindowRect(handle, out var window);
+        var scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        int width = Pixels(Width - Root.Margin.Left - Root.Margin.Right), height = Pixels(_fullHeight - Glass.Margin.Bottom);
+        Glass.Take(handle, new(window.Left + Pixels(Root.Margin.Left), window.Bottom - Pixels(Glass.Margin.Bottom) - height, width, height), scale);
+        PublishArrow();
+
+        int Pixels(double length) => (int)Math.Round(length * scale, MidpointRounding.AwayFromZero);
+    }
+
+    /// <summary>Horizontal position of the arrow inside the panel.</summary>
+    private double ArrowTip => Arrow.Margin.Left + ArrowWidth / 2;
+
+    /// <summary>
+    /// Publishes the color as a new brush each time, because WPF freezes brushes that style triggers use.
+    /// Everything that uses it has to look it up again, so on the way every other step will do.
+    /// </summary>
+    private void PublishAccent()
+    {
+        _skipTint = !_skipTint && _tint.Value != _tint.Target;
+        var share = (float)Math.Clamp(_tint.Value, 0, 1);
+        var color = Color.Add(Color.Multiply(_lastAccent, 1 - share), Color.Multiply(_accent, share));
+        color.A = 255;
+        if (_skipTint || (color == _shownAccent && Resources.Contains("Accent")))
+            return;
+        _shownAccent = color;
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         Resources["Accent"] = brush;
@@ -161,11 +269,9 @@ public partial class PanelWindow : Window
         UpdateLayout();
         var isCollapsed = _model.IsCollapsed;
         var height = isCollapsed && !_isInSettings ? Root.ActualHeight - DetailsRow.ActualHeight : _fullHeight;
-        var duration = animate ? SlideTime : 0;
-
         if (!isCollapsed)
             Details.Visibility = Visibility.Visible;
-        var resize = Animation(null, height, duration);
+        var resize = Slide(height, animate);
         resize.Completed += (_, _) =>
         {
             // Out of sight must also mean out of reach for the keyboard.
@@ -173,18 +279,20 @@ public partial class PanelWindow : Window
                 Details.Visibility = Visibility.Hidden;
         };
         Root.BeginAnimation(HeightProperty, resize);
-        DetailsArrow.BeginAnimation(RotateTransform.AngleProperty, Animation(null, isCollapsed ? 180 : 0, duration));
+        DetailsArrow.BeginAnimation(RotateTransform.AngleProperty, Slide(isCollapsed ? 180 : 0, animate));
+        Fade(Details, isCollapsed ? 0 : 1, animate);
     }
 
     private void ShowSettings(bool open, bool animate = true)
     {
         _isInSettings = open;
         var width = ActualWidth > 0 ? ActualWidth : Width;
-        var duration = animate ? SlideTime : 0;
         SettingsPage.Visibility = Visibility.Visible;
         MainPage.Visibility = Visibility.Visible;
-        MainOffset.BeginAnimation(TranslateTransform.XProperty, Animation(null, open ? -width : 0, duration));
-        var slide = Animation(null, open ? 0 : width, duration);
+        MainOffset.BeginAnimation(TranslateTransform.XProperty, Slide(!open ? 0 : _isGlass ? -Parallax : -width, animate));
+        Fade(MainPage, open ? 0 : 1, animate);
+        Fade(SettingsPage, open ? 1 : 0, animate);
+        var slide = Slide(open ? 0 : width, animate);
         slide.Completed += (_, _) =>
         {
             // The page that slid away must not keep keyboard focus or go on animating.
@@ -201,8 +309,16 @@ public partial class PanelWindow : Window
         }
     }
 
-    private static DoubleAnimation Animation(double? from, double to, int milliseconds) =>
-        new(to, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? milliseconds : 0)) { From = from, EasingFunction = Ease };
+    /// <summary>Moves something inside the panel from where it is now, in the manner of the theme.</summary>
+    private DoubleAnimation Slide(double to, bool animate) =>
+        _isGlass ? Animation(null, to, animate ? SpringTime : 0, Settle) : Animation(null, to, animate ? SlideTime : 0, Ease);
+
+    /// <summary>Things on glass have no background that could cover what they slide over, so they fade as well.</summary>
+    private void Fade(UIElement element, double to, bool animate) =>
+        element.BeginAnimation(OpacityProperty, _isGlass ? Animation(null, to, animate ? SlideTime / 2 : 0, Ease) : null);
+
+    private static DoubleAnimation Animation(double? from, double to, int milliseconds, IEasingFunction ease) =>
+        new(to, TimeSpan.FromMilliseconds(SystemParameters.ClientAreaAnimation ? milliseconds : 0)) { From = from, EasingFunction = ease };
 
     private void OnKey(object sender, KeyEventArgs e)
     {
@@ -238,4 +354,9 @@ public partial class PanelWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(nint window);
+
+    private struct Bounds { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(nint window, out Bounds bounds);
 }
