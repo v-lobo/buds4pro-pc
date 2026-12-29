@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/v-lobo/budspro4-pc/releases/latest"><strong>Baixar para Windows</strong></a>
+  <a href="https://github.com/v-lobo/buds4pro-pc/releases/latest"><strong>Baixar para Windows</strong></a>
 </p>
 
 ![Três telas do BudsBar: painel recolhido no modo ambiente, painel completo com ruído cancelado e Ajustes com o equalizador](assets/painel.png)
@@ -32,7 +32,7 @@ O painel pode ser recolhido para mostrar só a bateria e os modos, e a transpar�
 
 ## Instalar
 
-1. Baixe o `.zip` da [versão mais recente](https://github.com/v-lobo/budspro4-pc/releases/latest) e extraia a pasta onde quiser.
+1. Baixe o `.zip` da [versão mais recente](https://github.com/v-lobo/buds4pro-pc/releases/latest) e extraia a pasta onde quiser.
 2. Abra `BudsBar.exe`, com os fones já pareados no Windows.
 3. Clique no ícone dos fones ao lado do relógio. Se ele não aparecer, está na setinha `^`: arraste-o para a barra.
 
