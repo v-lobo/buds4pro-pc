@@ -15,6 +15,12 @@
 
 ![Três telas do BudsBar: painel recolhido no modo ambiente, painel completo com ruído cancelado e Ajustes com o equalizador](assets/painel.png)
 
+## Veja funcionando
+
+[![Demonstração: o painel abre pelo ícone, troca de modo de ruído, ajusta o equalizador e se recolhe](assets/previa.webp)](assets/budsbar.mp4)
+
+[Vídeo completo](assets/budsbar.mp4) (28 segundos, sem som)
+
 ## O que ele faz
 
 - **Bateria:** mostra a carga de cada fone e do estojo. O ícone fica amarelo com 35% ou menos e vermelho com 15% ou menos.
